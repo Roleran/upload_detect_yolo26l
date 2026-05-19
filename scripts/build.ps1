@@ -1,4 +1,4 @@
-# Build portable Windows app: dist\YOLO26Detector\ + zip package
+# Build single-file exe + compressed zip: dist\YOLO26Detector.exe
 $ErrorActionPreference = "Stop"
 $ProjectRoot = Split-Path -Parent $PSScriptRoot
 Set-Location $ProjectRoot
@@ -35,28 +35,35 @@ $pip = Join-Path $venv "Scripts\pip.exe"
 
 & $python -m pip install -U pip
 & $pip install -r requirements.txt --upgrade
-
 & $python -c "import tkinter; from PIL import ImageTk; import torch; from ultralytics import YOLO; print('deps ok')"
 
+Write-Host "正在打包单文件 exe（约 5~15 分钟）..."
 & $python -m PyInstaller --noconfirm --clean yolo_detector.spec
 
-$distDir = Join-Path $ProjectRoot "dist\YOLO26Detector"
-$zipPath = Join-Path $ProjectRoot "dist\YOLO26Detector-portable.zip"
+$exePath = Join-Path $ProjectRoot "dist\YOLO26Detector.exe"
+if (-not (Test-Path $exePath)) {
+    throw "打包失败: 未找到 $exePath"
+}
+
+$zipPath = Join-Path $ProjectRoot "dist\YOLO26Detector.exe.zip"
 & $python -c @"
-import shutil
+import zipfile
 from pathlib import Path
-root = Path(r'$distDir')
-zip_base = Path(r'$zipPath').with_suffix('')
-if zip_base.with_suffix('.zip').exists():
-    zip_base.with_suffix('.zip').unlink()
-shutil.make_archive(str(zip_base), 'zip', root)
-print('zip ok')
+
+exe = Path(r'$exePath')
+out = Path(r'$zipPath')
+with zipfile.ZipFile(out, 'w', compression=zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
+    zf.write(exe, exe.name)
+print(f'zip: {out} ({out.stat().st_size / 1024 / 1024:.1f} MB)')
 "@
+
+$exeMb = [math]::Round((Get-Item $exePath).Length / 1MB, 1)
+$zipMb = [math]::Round((Get-Item $zipPath).Length / 1MB, 1)
 
 Write-Host ""
 Write-Host "构建完成:"
-Write-Host "  目录: $distDir"
-Write-Host "  启动: $distDir\YOLO26Detector.exe"
-Write-Host "  压缩包: $zipPath"
+Write-Host "  单文件 exe : $exePath  ($exeMb MB)"
+Write-Host "  压缩包     : $zipPath  ($zipMb MB)"
 Write-Host ""
-Write-Host "分发说明: 将整个 YOLO26Detector 文件夹(或 zip 解压后)复制到目标电脑即可。"
+Write-Host "分发: 将 exe 或 zip 复制到目标 Win10/11 电脑即可。"
+Write-Host "      若使用 zip，解压后双击 YOLO26Detector.exe 运行。"

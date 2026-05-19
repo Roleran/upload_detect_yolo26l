@@ -1,5 +1,5 @@
 # -*- mode: python ; coding: utf-8 -*-
-# Portable onedir build for Windows 10/11 (all DLLs beside exe).
+# Single-file exe for Windows 10/11 (tkinter + YOLO26l, all deps embedded).
 
 from pathlib import Path
 
@@ -35,7 +35,6 @@ hiddenimports = [
     "lap",
 ]
 
-# Bundle heavy deps explicitly (torch / cv2 / ultralytics).
 for pkg in ("torch", "torchvision", "cv2", "ultralytics"):
     try:
         pkg_datas, pkg_binaries, pkg_hidden = collect_all(pkg)
@@ -45,7 +44,6 @@ for pkg in ("torch", "torchvision", "cv2", "ultralytics"):
     except Exception:
         pass
 
-# Tcl/Tk for tkinter GUI.
 datas += collect_data_files("tkinter")
 binaries += collect_dynamic_libs("tkinter")
 
@@ -57,8 +55,15 @@ a = Analysis(
     hiddenimports=list(dict.fromkeys(hiddenimports)),
     hookspath=[str(project_dir / "hooks")],
     hooksconfig={},
-    runtime_hooks=[],
-    excludes=["tkinter.test", "PyQt6", "PyQt5", "PySide6", "PySide2"],
+    runtime_hooks=[str(project_dir / "hooks" / "rthook_dll_path.py")],
+    excludes=[
+        "tkinter.test",
+        "PyQt6",
+        "PyQt5",
+        "PySide6",
+        "PySide2",
+        "tensorboard",
+    ],
     noarchive=False,
 )
 
@@ -67,8 +72,10 @@ pyz = PYZ(a.pure)
 exe = EXE(
     pyz,
     a.scripts,
+    a.binaries,
+    a.zipfiles,
+    a.datas,
     [],
-    exclude_binaries=True,
     name="YOLO26Detector",
     debug=False,
     bootloader_ignore_signals=False,
@@ -76,15 +83,4 @@ exe = EXE(
     upx=False,
     console=False,
     disable_windowed_traceback=False,
-)
-
-coll = COLLECT(
-    exe,
-    a.binaries,
-    a.zipfiles,
-    a.datas,
-    strip=False,
-    upx=False,
-    upx_exclude=[],
-    name="YOLO26Detector",
 )

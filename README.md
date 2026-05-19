@@ -23,7 +23,7 @@ pip install -r requirements.txt
 python src\main.py
 ```
 
-## 打包（推荐）
+## 打包（单文件 exe）
 
 ```powershell
 .\scripts\build.ps1
@@ -33,12 +33,12 @@ python src\main.py
 
 | 路径 | 说明 |
 |------|------|
-| `dist\YOLO26Detector\` | 便携程序目录（含 exe 与全部 DLL） |
-| `dist\YOLO26Detector-portable.zip` | 可拷贝的压缩包 |
+| `dist\YOLO26Detector.exe` | **单个可执行文件**（模型与依赖已内嵌） |
+| `dist\YOLO26Detector.exe.zip` | 压缩包，便于拷贝 |
 
-**使用方式**：把整个 `YOLO26Detector` 文件夹复制到目标电脑，运行其中的 `YOLO26Detector.exe`。
+**使用方式**：将 `YOLO26Detector.exe`（或解压 zip 后的 exe）复制到目标 Win10/11 电脑，双击运行。
 
-> 因包含 PyTorch + YOLO，目录体积约 1~2GB，属正常。采用目录打包而非单文件 exe，可确保 tkinter / torch / opencv 的 DLL 完整，在 Win10/11 上更稳定。
+> 因包含 PyTorch + YOLO，exe 约 350~400 MB，zip 约 330~380 MB。首次启动会解压到临时目录，需等待数十秒。
 
 ### 指定 Python（可选）
 
