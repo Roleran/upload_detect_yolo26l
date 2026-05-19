@@ -13,6 +13,13 @@ from PIL import Image, ImageTk
 
 from detector import YoloDetector
 
+UI_FONT = "Microsoft YaHei UI"
+BTN_FONT = (UI_FONT, 18)
+TITLE_FONT = (UI_FONT, 20)
+RESULT_FONT = (UI_FONT, 22)
+HINT_FONT = (UI_FONT, 28)
+STATUS_FONT = (UI_FONT, 14)
+
 
 def bgr_to_pil(image_bgr: np.ndarray, max_side: int = 1200) -> Image.Image:
     rgb = cv2.cvtColor(image_bgr, cv2.COLOR_BGR2RGB)
@@ -39,6 +46,11 @@ class MainWindow:
         self.root.after(100, self._init_detector)
 
     def _build_ui(self) -> None:
+        style = ttk.Style()
+        style.configure("TButton", font=BTN_FONT, padding=(16, 10))
+        style.configure("Status.TLabel", font=STATUS_FONT)
+        style.configure("Title.TLabel", font=TITLE_FONT)
+
         toolbar = ttk.Frame(self.root, padding=(12, 12, 12, 6))
         toolbar.pack(fill=tk.X)
 
@@ -61,20 +73,32 @@ class MainWindow:
             200,
             text="请上传图片",
             fill="#aaaaaa",
-            font=("Microsoft YaHei UI", 14),
+            font=HINT_FONT,
         )
         self.canvas.bind("<Configure>", self._on_canvas_resize)
 
-        result_frame = ttk.Frame(body, width=280)
-        ttk.Label(result_frame, text="检测结果").pack(anchor=tk.W, pady=(0, 4))
-        self.result_text = tk.Text(result_frame, wrap=tk.WORD, width=32, height=20)
+        result_frame = ttk.Frame(body, width=320)
+        ttk.Label(result_frame, text="检测结果", style="Title.TLabel").pack(anchor=tk.W, pady=(0, 8))
+        self.result_text = tk.Text(
+            result_frame,
+            wrap=tk.WORD,
+            width=24,
+            height=16,
+            font=RESULT_FONT,
+        )
         self.result_text.pack(fill=tk.BOTH, expand=True)
 
         body.add(image_frame, weight=4)
         body.add(result_frame, weight=1)
 
         self.status_var = tk.StringVar(value="就绪")
-        status = ttk.Label(self.root, textvariable=self.status_var, anchor=tk.W, padding=(12, 0, 12, 12))
+        status = ttk.Label(
+            self.root,
+            textvariable=self.status_var,
+            anchor=tk.W,
+            padding=(12, 0, 12, 12),
+            style="Status.TLabel",
+        )
         status.pack(fill=tk.X)
 
     def _init_detector(self) -> None:
@@ -124,7 +148,7 @@ class MainWindow:
                 200,
                 text="请上传图片",
                 fill="#aaaaaa",
-                font=("Microsoft YaHei UI", 14),
+                font=HINT_FONT,
             )
             self.btn_detect.config(state=tk.DISABLED)
             self._on_canvas_resize()

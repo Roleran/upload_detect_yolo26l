@@ -12,6 +12,8 @@
 
 将 **yolo26l.pt** 放在项目根目录（与 `requirements.txt` 同级）。该文件体积较大，未纳入 Git，请自行准备或从 Ultralytics 获取对应权重后重命名为 `yolo26l.pt`。
 
+**更换为自己训练的模型**：详见 [docs/MODEL_REPLACE.md](docs/MODEL_REPLACE.md)。
+
 ## 开发运行
 
 ```powershell
@@ -38,7 +40,7 @@ python src\main.py
 
 **使用方式**：将 `YOLO26Detector.exe`（或解压 zip 后的 exe）复制到目标 Win10/11 电脑，双击运行。
 
-> 因包含 PyTorch + YOLO，exe 约 350~400 MB，zip 约 330~380 MB。首次启动会解压到临时目录，需等待数十秒。
+> 因包含 PyTorch + YOLO，exe 约 350-400 MB，zip 约 330-380 MB。首次启动会解压到临时目录，需等待数十秒。
 
 ### 指定 Python（可选）
 
@@ -55,4 +57,4 @@ $env:YOLO_APP_PYTHON = "C:\Path\To\python.exe"
 
 1. **QtWidgets DLL 错误**：已改用 tkinter，请用新脚本重新打包。
 2. **目标电脑缺少 VC++ 运行库**：安装 [Microsoft Visual C++ 2015-2022 Redistributable (x64)](https://aka.ms/vs/17/release/vc_redist.x64.exe)。
-3. **杀毒误报**：整目录加入信任即可。
+3. **杀毒误报**：将 exe 或解压目录加入信任即可。
