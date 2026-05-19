@@ -1,0 +1,25 @@
+# Python
+.venv/
+.venv-build/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Build artifacts
+build/
+dist/
+*.spec.bak
+
+# IDE / OS
+.idea/
+.vscode/
+*.swp
+Thumbs.db
+desktop.ini
+
+# Logs
+*.log
+
+# Model weights (download separately; see README)
+yolo26l.pt
