@@ -14,11 +14,11 @@ from PIL import Image, ImageTk
 from detector import YoloDetector
 
 UI_FONT = "Microsoft YaHei UI"
-BTN_FONT = (UI_FONT, 18)
-TITLE_FONT = (UI_FONT, 20)
-RESULT_FONT = (UI_FONT, 22)
-HINT_FONT = (UI_FONT, 28)
-STATUS_FONT = (UI_FONT, 14)
+BTN_FONT = (UI_FONT, 15)
+TITLE_FONT = (UI_FONT, 17)
+RESULT_FONT = (UI_FONT, 18)
+HINT_FONT = (UI_FONT, 22)
+STATUS_FONT = (UI_FONT, 12)
 
 
 def bgr_to_pil(image_bgr: np.ndarray, max_side: int = 1200) -> Image.Image:
@@ -47,7 +47,7 @@ class MainWindow:
 
     def _build_ui(self) -> None:
         style = ttk.Style()
-        style.configure("TButton", font=BTN_FONT, padding=(16, 10))
+        style.configure("TButton", font=BTN_FONT, padding=(12, 8))
         style.configure("Status.TLabel", font=STATUS_FONT)
         style.configure("Title.TLabel", font=TITLE_FONT)
 
